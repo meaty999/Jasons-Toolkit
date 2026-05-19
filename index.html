@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Professional Structural & Surveying Toolkit</title>
+    <style>
+        :root {
+            --primary: #1e3a8a;
+            --primary-light: #3b82f6;
+            --background: #f1f5f9;
+            --surface: #ffffff;
+            --text: #0f172a;
+            --text-muted: #475569;
+            --border: #cbd5e1;
+            --accent: #0ea5e9;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--background);
+            color: var(--text);
+            padding: 15px;
+            line-height: 1.4;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+
+        header {
+            background: var(--primary);
+            color: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        header h1 { font-size: 1.6rem; margin-bottom: 4px; }
+        header p { font-size: 0.9rem; opacity: 0.9; }
+
+        /* Navigation Tabs for Easy Mobile Switching */
+        .tabs {
+            display: flex;
+            gap: 5px;
+            margin-bottom: 15px;
+            overflow-x: auto;
+            padding-bottom: 5px;
+        }
+
+        .tab-btn {
+            background: #e2e8f0;
+            border: none;
+            padding: 10px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.9rem;
+            white-space: nowrap;
+            color: var(--text-muted);
+            transition: all 0.2s;
+        }
+
+        .tab-btn.active {
+            background: var(--primary);
+            color: white;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+
+        .card h2 {
+            color: var(--primary);
+            font-size: 1.25rem;
+            margin-bottom: 15px;
+            border-bottom: 2px solid var(--border);
+            padding-bottom: 6px;
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 20px;
+        }
+
+        @media(min-width: 768px) {
+            .grid-2 { grid-template-columns: 1fr 1fr; }
+        }
+
+        .form-group {
+            margin-bottom: 14px;
+        }
+
+        label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 5px;
+            font-size: 0.88rem;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            font-size: 0.95rem;
+            background: #fff;
+        }
+
+        input:focus, select:focus {
+            outline: 2px solid var(--primary-light);
+        }
+
+        .results-box {
+            background: #f8fafc;
+            border: 1px solid var(--border);
+            border-left: 5px solid var(--accent);
+            padding: 15px;
+            border-radius: 4px;
+            height: fit-content;
+        }
+
+        .results-box h3 {
+            font-size: 0.95rem;
+            color: var(--primary);
+            margin-bottom: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .result-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-size: 0.95rem;
+        }
+
+        .result-value {
+            font-weight: 700;
+            color: #000;
+        }
+
+        .status-badge {
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-weight: 700;
+            font-size: 0.85rem;
+            color: white;
+        }
+
+        .badge-success { background: var(--success); }
+        .badge-warning { background: var(--warning); }
+        .badge-danger { background: var(--danger); }
+
+        .btn-copy {
+            display: block;
+            width: 100%;
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 12px;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 15px;
+            font-size: 0.9rem;
+            transition: background 0.2s;
+        }
+
+        .btn-copy:hover { background: var(--primary-light); }
+        .hint { font-size: 0.8rem; color: var(--text-muted); margin-top: 4px; }
+        hr { margin: 12px 0; border: 0; border-top: 1px solid var(--border); }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>Engineering & Building Surveying Engine</h1>
+        <p>Instant calculations, structural lookups, and diagnostics. Built for quick site reference and direct CAD input.</p>
+    </header>
+
+    <!-- Navigation Tabs -->
+    <div class="tabs">
+        <button class="tab-btn active" onclick="switchTab(event, 'structural')">1. Structural & Loads</button>
+        <button class="tab-btn" onclick="switchTab(event, 'rules')">2. Rules of Thumb & Sizing</button>
+        <button class="tab-btn" onclick="switchTab(event, 'diagnostics')">3. Diagnostics & Cracks</button>
+    </div>
+
+    <!-- ================= TAB 1: STRUCTURAL ================= -->
+    <div id="structural" class="tab-content active">
+        <!-- Ultimate Design Load Accumulator -->
+        <div class="card">
+            <h2>Ultimate Design Load Accumulator (BS EN 1990)</h2>
+            <div class="grid-2">
+                <div>
+                    <div class="form-group">
+                        <label for="loadArea">Tributary / Floor Area (m²)</label>
+                        <input type="number" id="loadArea" value="12" step="0.1" oninput="calculateLoads()">
+                    </div>
+                    <div class="form-group">
+                        <label for="deadLoad">Dead Load (G<sub>k</sub>) Build-up</label>
+                        <select id="deadLoad" onchange="calculateLoads()">
+                            <option value="0.5">0.5 kN/m² - Lightweight timber floor / ceilings</option>
+                            <option value="0.9">0.9 kN/m² - Timber floor + block partition lines</option>
+                            <option value="1.5">1.5 kN/m² - Timber floor with heavy screed/tiles</option>
+                            <option value="2.5">2.5 kN/m² - Solid concrete slab (100mm depth)</option>
+                            <option value="3.8">3.8 kN/m² - Dense masonry floor build-up</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="imposedLoad">Imposed Load (Q<sub>k</sub>) Use-Case</label>
+                        <select id="imposedLoad" onchange="calculateLoads()">
+                            <option value="1.5">1.5 kN/m² - Domestic / Residential Housing</option>
+                            <option value="2.5">2.5 kN/m² - Office space (General Working)</option>
+                            <option value="3.0">3.0 kN/m² - Classrooms & Lecture Rooms</option>
+                            <option value="4.0">4.0 kN/m² - Public Assembly Areas / Corridors</option>
+                            <option value="5.0">5.0 kN/m² - Light Storage / Heavy Industrial</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="results-box">
+                    <h3>Factored Output Summary</h3>
+                    <div class="result-row"><span>Characteristic Dead (G<sub>k</sub>):</span><span class="result-value" id="outGk">-</span></div>
+                    <div class="result-row"><span>Characteristic Imposed (Q<sub>k</sub>):</span><span class="result-value" id="outQk">-</span></div>
+                    <hr>
+                    <div class="result-row" style="font-size: 1.1rem;">
+                        <span style="font-weight:600;">Ultimate Design Load (W<sub>u</sub>):</span>
+                        <span class="result-value" id="outWu" style="color: var(--danger);">-</span>
+                    </div>
+                    <p class="hint">Applied Limit Equation: 1.35G<sub>k</sub> + 1.5Q<sub>k</sub></p>
+                    <button class="btn-copy" onclick="copyLoadsToClipboard()">Copy to CAD Text</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- UK UB/UC Section Property Finder -->
+        <div class="card">
+            <h2>UK UB/UC Steel Profile Finder</h2>
+            <div class="grid-2">
+                <div>
+                    <div class="form-group">
+                        <label for="sectionType">Profile Designation Class</label>
+                        <select id="sectionType" onchange="populateSectionSizes()">
+                            <option value="UB">Universal Beams (UB)</option>
+                            <option value="UC">Universal Columns (UC)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="sectionSize">Standard Catalog Designation Size</label>
+                        <select id="sectionSize" onchange="displaySectionProperties()"></select>
+                    </div>
+                </div>
+                <div class="results-box">
+                    <h3>SCI Profile Metrics</h3>
+                    <div class="result-row"><span>Depth (h):</span><span class="result-value" id="propH">-</span></div>
+                    <div class="result-row"><span>Width (b):</span><span class="result-value" id="propB">-</span></div>
+                    <div class="result-row"><span>Web Thickness (t<sub>w</sub>):</span><span class="result-value" id="propTw">-</span></div>
+                    <div class="result-row"><span>Flange Thickness (t<sub>f</sub>):</span><span class="result-value" id="propTf">-</span></div>
+                    <div class="result-row"><span>Second Moment (I<sub>x</sub>):</span><span class="result-value" id="propIx">-</span></div>
+                    <button class="btn-copy" onclick="copyPropertiesToClipboard()">Copy Dimensions to Clipboard</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Column Effective Length Checker -->
+        <div class="card">
+            <h2>Column Slenderness & Effective Length</h2>
+            <div class="grid-2">
+                <div>
+                    <div class="form-group">
+                        <label for="colLength">Actual Clear Height of Column (m)</label>
+                        <input type="number" id="colLength" value="2.8" step="0.05" oninput="calculateColumn()">
+                    </div>
+                    <div class="form-group">
+                        <label for="endConditions">End Restraint Conditions</label>
+                        <select id="endConditions" onchange="calculateColumn()">
+                            <option value="0.7">Effectively restrained in position & direction at both ends (0.7L)</option>
+                            <option value="0.85">Restrained in position at both ends, direction at one end (0.85L)</option>
+                            <option value="1.0">Restrained in position but free in direction at both ends (1.0L)</option>
+                            <option value="2.0">Restrained in position & direction at base, entirely free at top (2.0L)</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="results-box">
+                    <h3>Effective Sizing</h3>
+                    <div class="result-row"><span>Effective Length (L<sub>e</sub>):</span><span class="result-value" id="outLe">-</span></div>
+                    <p class="hint">Used to evaluate structural buckling characteristics under compression lines.</p>
+                    <button class="btn-copy" onclick="copyColumnToClipboard()">Copy Column Data</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= TAB 2: RULES OF THUMB ================= -->
+    <div id="rules" class="tab-content">
+        <!-- Quick Timber Joist Sizer -->
+        <div class="card">
+            <h2>Initial Timber Joist Sizer (Domestic Rule of Thumb)</h2>
+            <div class="grid-2">
+                <div>
+                    <div class="form-group">
+                        <label for="joistSpan">Clear Span between Supports (m)</label>
+                        <input type="number" id="joistSpan" value="3.6" step="0.1" oninput="sizeTimber()">
+                    </div>
+                    <div class="form-group">
+                        <label for="joistSpacing">Center-to-Center Spacing (mm)</label>
+                        <select id="joistSpacing" onchange="sizeTimber()">
+                            <option value="400">400 mm spacing</option>
+                            <option value="600">600 mm spacing</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="results-box">
+                    <h3>Estimated Deep Profile Requirement</h3>
+                    <div class="result-row"><span>Estimated Target Depth:</span><span class="result-value" id="timberDepth">-</span></div>
+                    <div class="result-row"><span>Suggested Stock Size:</span><span class="result-value" id="timberStock">-</span></div>
+                    <p class="hint">Note: Assumes standard C16/C24 grade softwood timber. Final verification required.</p>
+                    <button class="btn-copy" onclick="copyTimberToClipboard()">Copy Specification Notes</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Pad Footing Area Checker -->
+        <div class="card">
+            <h2>Pad Footing Area Estimator</h2>
+            <div class="grid-2">
+                <div>
+                    <div class="form-group">
+                        <label for="footingLoad">Incoming Point Load (kN)</label>
+                        <input type="number" id="footingLoad" value="45" step="1" oninput="calculateFooting()">
+                    </div>
+                    <div class="form-group">
+                        <label for="bearingCap">Presumed Safe Bearing Capacity (kN/m²)</label>
+                        <select id="bearingCap" onchange="calculateFooting()">
+                            <option value="75">75 kN/m² - Soft Clay / Loose Sand</option>
+                            <option value="100">100 kN/m² - Firm Clay / Medium Sand</option>
+                            <option value="150">150 kN/m² - Stiff Clay / Dense Sand</option>
+                            <option value="300">300 kN/m² - Hard Ground / Soft Rock</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="results-box">
+                    <h3>Minimum Foundation Geometry</h3>
+                    <div class="result-row"><span>Min Required Base Area:</span><span class="result-value" id="footingArea">-</span></div>
+                    <div class="result-row"><span>Square Dimension Layout:</span><span class="result-value" id="footingDims" style="color: var(--primary);">-</span></div>
+                    <button class="btn-copy" onclick="copyFootingToClipboard()">Copy Footing Dimension</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Brickwork / Blockwork Multiplier -->
+        <div class="card">
+            <h2>Brickwork Material Quantities Counter</h2>
+            <div class="grid-2">
+                <div>
+                    <div class="form-group">
+                        <label for="wallLength">Wall Total Length (m)</label>
+                        <input type="number" id="wallLength" value="5.0" step="0.1" oninput="calculateBricks()">
+                    </div>
+                    <div class="form-group">
+                        <label for="wallHeight">Wall Total Height (m)</label>
+                        <input type="number" id="wallHeight" value="2.4" step="0.1" oninput="calculateBricks()">
+                    </div>
+                    <div class="form-group">
+                        <label for="wallType">Skin Configuration Type</label>
+                        <select id="wallType" onchange="calculateBricks()">
+                            <option value="60">Single Skin (Half Brick Wall - 102.5mm)</option>
+                            <option value="120">Double Skin (Solid Solid Wall - 215mm)</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="results-box">
+                    <h3>Material Takeoff Estimates</h3>
+                    <div class="result-row"><span>Total Core Brick Count:</span><span class="result-value" id="brickCount">-</span></div>
+                    <div class="result-row"><span>With 10% Waste Margin:</span><span class="result-value" id="brickWasteCount">-</span></div>
+                    <p class="hint">Based on standard UK brick dimensions (215 x 102.5 x 65mm) with a standard 10mm mortar bed.</p>
+                    <button class="btn-copy" onclick="copyBricksToClipboard()">Copy Takeoff Report</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= TAB 3: DIAGNOSTICS ================= -->
+    <div id="diagnostics" class="tab-content">
+        <!-- Dew Point & Condensation Calculator -->
+        <div class="card">
+            <h2>Psychrometric Dew Point & Damp Diagnostics Engine</h2>
+            <div class="grid-2">
+                <div>
+                    <div class="form-group">
+                        <label for="roomTemp">Ambient Room Temperature (°C)</label>
+                        <input type="number" id="roomTemp" value="20" step="0.5" oninput="calculateDewPoint()">
+                    </div>
+                    <div class="form-group">
+                        <label for="relativeHumidity">Relative Humidity (%)</label>
+                        <input type="number" id="relativeHumidity" value="65" min="1" max="100" step="1" oninput="calculateDewPoint()">
+                    </div>
+                    <div class="form-group">
+                        <label for="surfaceTemp">Suspected Wall Surface Temp (°C)</label>
+                        <input type="number" id="surfaceTemp" value="12" step="0.5" oninput="calculateDewPoint()">
+                    </div>
+                </div>
+                <div class="results-box">
+                    <h3>Condensation Risk Assessment</h3>
+                    <div class="result-row"><span>Calculated Dew Point:</span><span class="result-value" id="dewPointVal">-</span></div>
+                    <div class="result-row"><span>Diagnostic Status:</span><span id="dampStatus" class="status-badge">-</span></div>
+                    <p class="hint">If the wall surface temperature is equal to or below the dew point, condensation will occur immediately.</p>
+                    <button class="btn-copy" onclick="copyDampToClipboard()">Copy Diagnostic Text</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Crack Displacement Monitor -->
+        <div class="card">
+            <h2>Structural Crack Vector Gauge Analysis</h2>
+            <div class="grid-2">
+                <div>
+                    <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 10px;">Input sequential reading changes directly from a standard tell-tale monitor matrix.</p>
+                    <div class="form-group">
+                        <label for="crackX">Net Horizontal Movement ΔX (mm)</label>
+                        <input type="number" id="crackX" value="1.5" step="0.1" oninput="calculateCrack()">
+                    </div>
+                    <div class="form-group">
+                        <label for="crackY">Net Vertical Movement ΔY (mm)</label>
+                        <input type="number" id="crackY" value="-0.8" step="0.1" oninput="calculateCrack()">
+                    </div>
+                </div>
+                <div class="results-box">
+                    <h3>Calculated Structural Vectors</h3>
+                    <div class="result-row"><span>Absolute Combined Vector:</span><span class="result-value" id="crackVector">-</span></div>
+                    <p class="hint">Provides the total true displacement plane calculation via standard hypotenuse tracking.</p>
+                    <button class="btn-copy" onclick="copyCrackToClipboard()">Copy Structural Crack Specs</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Tab switching architecture
+    function switchTab(evt, tabId) {
+        const contents = document.querySelectorAll('.tab-content');
+        contents.forEach(content => content.classList.remove('active'));
+        
+        const buttons = document.querySelectorAll('.tab-btn');
+        buttons.forEach(btn => btn.classList.remove('active'));
+        
+        document.getElementById(tabId).classList.add('active');
+        evt.currentTarget.classList.add('active');
+    }
+
+    // Dataset of standard UK structural steel
+    const steelData = {
+        UB: [
+            { name: "127 x 76 x 13 UB", h: 127.0, b: 76.0, tw: 4.0, tf: 7.6, ix: 473 },
+            { name: "152 x 89 x 16 UB", h: 152.4, b: 88.7, tw: 4.5, tf: 7.7, ix: 834 },
+            { name: "178 x 102 x 19 UB", h: 177.8, b: 101.2, tw: 4.8, tf: 7.9, ix: 1360 },
+            { name: "203 x 102 x 23 UB", h: 203.2, b: 101.8, tw: 5.4, tf: 9.3, ix: 2110 },
+            { name: "203 x 133 x 30 UB", h: 206.8, b: 133.9, tw: 6.4, tf: 9.6, ix: 2900 },
+            { name: "254 x 102 x 25 UB", h: 257.2, b: 101.9, tw: 6.0, tf: 8.4, ix: 3420 },
+            { name: "254 x 146 x 37 UB", h: 256.0, b: 146.4, tw: 6.3, tf: 10.9, ix: 5710 },
+            { name: "305 x 102 x 33 UB", h: 312.7, b: 102.4, tw: 6.6, tf: 10.8, ix: 6500 },
+            { name: "305 x 165 x 40 UB", h: 303.4, b: 165.0, tw: 6.0, tf: 10.2, ix: 8500 }
+        ],
+        UC: [
+            { name: "152 x 152 x 23 UC", h: 152.4, b: 152.2, tw: 5.8, tf: 6.8, ix: 1250 },
+            { name: "152 x 152 x 30 UC", h: 157.6, b: 152.9, tw: 6.5, tf: 9.4, ix: 1750 },
+            { name: "203 x 203 x 46 UC", h: 203.2, b: 203.6, tw: 7.2, tf: 11.0, ix: 4570 },
+            { name: "203 x 203 x 60 UC", h: 209.6, b: 205.8, tw: 9.4, tf: 14.2, ix: 6130 },
+            { name: "254 x 254 x 73 UC", h: 254.1, b: 254.6, tw: 8.6, tf: 14.2, ix: 11400 }
+        ]
+    };
+
+    // 1. Loading Engine
+    function calculateLoads() {
+        const area = parseFloat(document.getElementById('loadArea').value) || 0;
+        const gk_factor = parseFloat(document.getElementById('deadLoad').value);
+        const qk_factor = parseFloat(document.getElementById('imposedLoad').value);
+
+        const gk = gk_factor * area;
+        const qk = qk_factor * area;
+        const wu = (1.35 * gk) + (1.5 * qk);
+
+        document.getElementById('outGk').innerText = gk.toFixed(2) + " kN";
+        document.getElementById('outQk').innerText = qk.toFixed(2) + " kN";
+        document.getElementById('outWu').innerText = wu.toFixed(2) + " kN";
+    }
+
+    // 2. Steel Section Engine
+    function populateSectionSizes() {
+        const type = document.getElementById('sectionType').value;
+        const select = document.getElementById('sectionSize');
+        select.innerHTML = "";
+        steelData[type].forEach((item, idx) => {
+            let opt = document.createElement('option');
+            opt.value = idx; opt.innerText = item.name;
+            select.appendChild(opt);
+        });
+        displaySectionProperties();
+    }
+
+    function displaySectionProperties() {
+        const type = document.getElementById('sectionType').value;
+        const idx = document.getElementById('sectionSize').value;
+        if (!idx) return;
+        const sec = steelData[type][idx];
+        document.getElementById('propH').innerText = sec.h.toFixed(1) + " mm";
+        document.getElementById('propB').innerText = sec.b.toFixed(1) + " mm";
+        document.getElementById('propTw').innerText = sec.tw.toFixed(1) + " mm";
+        document.getElementById('propTf').innerText = sec.tf.toFixed(1) + " mm";
+        document.getElementById('propIx').innerText = sec.ix + " cm⁴";
+    }
+
+    // 3. Column Sizer Engine
+    function calculateColumn() {
+        const length = parseFloat(document.getElementById('colLength').value) || 0;
+        const factor = parseFloat(document.getElementById('endConditions').value);
+        const le = length * factor;
+        document.getElementById('outLe').innerText = le.toFixed(3) + " m";
+    }
+
+    // 4. Timber Sizer Engine (Traditional span rule approximation)
+    function sizeTimber() {
+        const span = parseFloat(document.getElementById('joistSpan').value) || 0;
+        const spacing = parseInt(document.getElementById('joistSpacing').value);
+        
+        // Classic rule of thumb: (Span / 24) * 1000 + structural modifiers
+        let targetDepth = (span * 1000 / 22) + (spacing === 600 ? 25 : 0);
+        document.getElementById('timberDepth').innerText = targetDepth.toFixed(0) + " mm";
+
+        let stock = "47 x 225mm";
+        if (targetDepth <= 100) stock = "47 x 100mm";
+        else if (targetDepth <= 125) stock = "47 x 125mm";
+        else if (targetDepth <= 150) stock = "47 x 150mm";
+        else if (targetDepth <= 175) stock = "47 x 175mm";
+        else if (targetDepth <= 200) stock = "47 x 200mm";
+        else if (targetDepth <= 225) stock = "47 x 225mm";
+        else stock = "Requires Spec Engineered Glulam / Twin Profile";
+
+        document.getElementById('timberStock').innerText = stock;
+    }
+
+    // 5. Footing Engine
+    function calculateFooting() {
+        const load = parseFloat(document.getElementById('footingLoad').value) || 0;
+        const bc = parseFloat(document.getElementById('bearingCap').value);
+        const area = load / bc;
+        const side = Math.sqrt(area);
+        
+        document.getElementById('footingArea').innerText = area.toFixed(3) + " m²";
+        document.getElementById('footingDims').innerText = `${Math.ceil(side * 10) * 100}mm x ${Math.ceil(side * 10) * 100}mm`;
+    }
+
+    // 6. Brick Counter Engine
+    function calculateBricks() {
+        const l = parseFloat(document.getElementById('wallLength').value) || 0;
+        const h = parseFloat(document.getElementById('wallHeight').value) || 0;
+        const multiplier = parseInt(document.getElementById('wallType').value);
+        
+        const count = l * h * multiplier;
+        document.getElementById('brickCount').innerText = Math.ceil(count) + " Bricks";
+        document.getElementById('brickWasteCount').innerText = Math.ceil(count * 1.1) + " Bricks";
+    }
+
+    // 7. Dew Point Engine (Magnus-Tetens Approximation)
+    function calculateDewPoint() {
+        const t = parseFloat(document.getElementById('roomTemp').value) || 0;
+        const rh = parseFloat(document.getElementById('relativeHumidity').value) || 0;
+        const surf = parseFloat(document.getElementById('surfaceTemp').value) || 0;
+
+        const a = 17.27; const b = 237.7;
+        const alpha = ((a * t) / (b + t)) + Math.log(rh / 100.0);
+        const dp = (b * alpha) / (a - alpha);
+
+        document.getElementById('dewPointVal').innerText = dp.toFixed(1) + " °C";
+
+        const badge = document.getElementById('dampStatus');
+        if (surf <= dp) {
+            badge.innerText = "CRITICAL: CONDENSATION RISK";
+            badge.className = "status-badge badge-danger";
+        } else if (surf <= dp + 2) {
+            badge.innerText = "WARNING: BORDERLINE ZONE";
+            badge.className = "status-badge badge-warning";
+        } else {
+            badge.innerText = "CLEAR: NO REASONABLE RISK";
+            badge.className = "status-badge badge-success";
+        }
+    }
+
+    // 8. Crack Vector Tracker Engine
+    function calculateCrack() {
+        const dx = parseFloat(document.getElementById('crackX').value) || 0;
+        const dy = parseFloat(document.getElementById('crackY').value) || 0;
+        const absolute = Math.sqrt((dx * dx) + (dy * dy));
+        document.getElementById('crackVector').innerText = absolute.toFixed(2) + " mm structural offset";
+    }
+
+    // Global Clipboard Utilities 
+    function copyLoadsToClipboard() {
+        const text = `DESIGN LOAD (BS EN 1990):\nArea: ${document.getElementById('loadArea').value} m²\nUnfactored Dead Gk: ${document.getElementById('outGk').innerText}\nUnfactored Imposed Qk: ${document.getElementById('outQk').innerText}\nUltimate Factored Wu: ${document.getElementById('outWu').innerText}`;
+        navigator.clipboard.writeText(text); alert("Load details copied to clipboard!");
+    }
+
+    function copyPropertiesToClipboard() {
+        const type = document.getElementById('sectionType').value;
+        const idx = document.getElementById('sectionSize').value;
+        const sec = steelData[type][idx];
+        const text = `PROFILE SPEC: ${sec.name}\nDepth: ${sec.h}mm | Width: ${sec.b}mm\nWeb: ${sec.tw}mm | Flange: ${sec.tf}mm\nIx Inertia: ${sec.ix} cm4`;
+        navigator.clipboard.writeText(text); alert("Section metrics copied to clipboard!");
+    }
+
+    function copyColumnToClipboard() {
+        const text = `COLUMN DATA:\nClear Height: ${document.getElementById('colLength').value}m\nEffective Length Le: ${document.getElementById('outLe').innerText}`;
+        navigator.clipboard.writeText(text); alert("Column summary copied!");
+    }
+
+    function copyTimberToClipboard() {
+        const text = `TIMBER ESTIMATE:\nSpan: ${document.getElementById('joistSpan').value}m\nTarget Depth: ${document.getElementById('timberDepth').innerText}\nSuggested Stock Profile: ${document.getElementById('timberStock').innerText}`;
+        navigator.clipboard.writeText(text); alert("Timber specs copied!");
+    }
+
+    function copyFootingToClipboard() {
+        const text = `PAD FOOTING TARGET:\nLoad Factor: ${document.getElementById('footingLoad').value} kN\nMin Base Area: ${document.getElementById('footingArea').innerText}\nRequired Pad Dims: ${document.getElementById('footingDims').innerText}`;
+        navigator.clipboard.writeText(text); alert("Footing design metrics copied!");
+    }
+
+    function copyBricksToClipboard() {
+        const text = `BRICK TAKEOFF REPORT:\nDimensions: ${document.getElementById('wallLength').value}m x ${document.getElementById('wallHeight').value}m\nTotal Core Count: ${document.getElementById('brickCount').innerText}\nTotal (Inc. 10% Waste): ${document.getElementById('brickWasteCount').innerText}`;
+        navigator.clipboard.writeText(text); alert("Material takeoff copied!");
+    }
+
+    function copyDampToClipboard() {
+        const text = `DAMP DIAGNOSTICS APPARATUS:\nAmbient Room: ${document.getElementById('roomTemp').value}°C @ ${document.getElementById('relativeHumidity').value}%\nCalculated Dew Point Matrix: ${document.getElementById('dewPointVal').innerText}\nSurface Evaluated: ${document.getElementById('surfaceTemp').value}°C\nAssessment Status: ${document.getElementById('dampStatus').innerText}`;
+        navigator.clipboard.writeText(text); alert("Diagnostic data copied!");
+    }
+
+    function copyCrackToClipboard() {
+        const text = `CRACK DISPLACEMENT VECTOR:\nDelta X Offset: ${document.getElementById('crackX').value} mm\nDelta Y Offset: ${document.getElementById('crackY').value} mm\nNet Hypotenuse Displacement Plane: ${document.getElementById('crackVector').innerText}`;
+        navigator.clipboard.writeText(text); alert("Crack displacement calculation copied!");
+    }
+
+    // Auto-fire array compilation matrices
+    window.onload = function() {
+        calculateLoads();
+        populateSectionSizes();
+        calculateColumn();
+        sizeTimber();
+        calculateFooting();
+        calculateBricks();
+        calculateDewPoint();
+        calculateCrack();
+    }
+</script>
+</body>
+</html>
